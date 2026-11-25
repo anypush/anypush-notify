@@ -1,0 +1,42 @@
+name: recipes
+# The examples on anypush.app/github-actions-notifications, as printed there, against a real test channel.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  failure-curl:
+    if: github.repository == 'anypush/anypush-notify'
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: a job that fails
+        id: job
+        continue-on-error: true
+        shell: bash
+        run: exit 1
+      - name: Tell my phone
+        if: steps.job.outcome == 'failure'
+        shell: bash
+        run: |
+          curl -fsS -m 10 --retry 3 \
+            -H "Title: ${{ github.repository }}" \
+            -H "Priority: high" \
+            -H "Click: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" \
+            -d "${{ github.workflow }} failed on ${{ github.ref_name }} (${{ matrix.os }})" \
+            "${{ secrets.ANYPUSH_TEST_CHANNEL }}"
+  nightly-heartbeat:
+    if: github.repository == 'anypush/anypush-notify'
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - run: echo nightly work
+      - if: always()
+        shell: bash
+        run: |
+          [ "${{ job.status }}" = success ] && s=0 || s=1
+          curl -fsS -m 10 --retry 3 -X POST "${{ secrets.ANYPUSH_TEST_CHANNEL }}/$s"
