@@ -52,5 +52,5 @@ runs:
         ANYPUSH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         ANYPUSH_DEFAULT_TITLE: ${{ github.repository }}
         ANYPUSH_DEFAULT_TEXT: ${{ github.workflow }} #${{ github.run_number }} on ${{ github.ref_name }}
-        ANYPUSH_KEY: gh-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ github.action }}
+        ANYPUSH_KEY: gh-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ strategy.job-index }}-${{ github.action }}
       run: bash "${{ github.action_path }}/send.sh"

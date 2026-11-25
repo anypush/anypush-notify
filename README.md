@@ -87,7 +87,7 @@ Your own words, and a link:
 
 Output: `message-id`, the id of the message the channel kept.
 
-A retried step sends once: each message carries an idempotency key made of the run, its attempt and the step.
+A retried step sends once: each message carries an idempotency key made of the run, its attempt, the job (and its place in a matrix) and the step.
 
 ## Without this action
 
