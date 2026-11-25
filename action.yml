@@ -1,0 +1,56 @@
+name: anypush notify
+description: Push a notification to your Android phone from a workflow, or a silent heartbeat that alerts you when a scheduled workflow stops running.
+author: anypush
+branding:
+  icon: bell
+  color: green
+inputs:
+  channel:
+    description: "Your anypush channel address (https://anypush.app/h/...). Keep it in a secret: anyone with it can push to your phone."
+    required: true
+  message:
+    description: The notification's text. Defaults to the workflow, the run number, the branch and job-status when given.
+    required: false
+    default: ""
+  title:
+    description: The notification's title. Defaults to the repository.
+    required: false
+    default: ""
+  priority:
+    description: "low, normal or high. Defaults to high for a failed job-status and normal otherwise."
+    required: false
+    default: ""
+  url:
+    description: Opened when you tap the notification. Defaults to the run's page.
+    required: false
+    default: ""
+  job-status:
+    description: "Pass `${{ job.status }}` to say how the job went: success, failure or cancelled."
+    required: false
+    default: ""
+  heartbeat:
+    description: "true: on success, send a silent heartbeat instead of a notification (no buzz; the channel's 'tell me when this goes quiet' clock restarts). A failure still buzzes."
+    required: false
+    default: "false"
+outputs:
+  message-id:
+    description: The id of the message the channel kept (empty for a heartbeat).
+    value: ${{ steps.send.outputs.message-id }}
+runs:
+  using: composite
+  steps:
+    - id: send
+      shell: bash
+      env:
+        ANYPUSH_CHANNEL: ${{ inputs.channel }}
+        ANYPUSH_MESSAGE: ${{ inputs.message }}
+        ANYPUSH_TITLE: ${{ inputs.title }}
+        ANYPUSH_PRIORITY: ${{ inputs.priority }}
+        ANYPUSH_URL: ${{ inputs.url }}
+        ANYPUSH_JOB_STATUS: ${{ inputs.job-status }}
+        ANYPUSH_HEARTBEAT: ${{ inputs.heartbeat }}
+        ANYPUSH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        ANYPUSH_DEFAULT_TITLE: ${{ github.repository }}
+        ANYPUSH_DEFAULT_TEXT: ${{ github.workflow }} #${{ github.run_number }} on ${{ github.ref_name }}
+        ANYPUSH_KEY: gh-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.job }}-${{ github.action }}
+      run: bash "${{ github.action_path }}/send.sh"

@@ -1,0 +1,34 @@
+name: test
+# Runs the action against a real test channel (secret ANYPUSH_TEST_CHANNEL) by hand or when the action changes.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [action.yml, send.sh, .github/workflows/test.yml]
+permissions:
+  contents: read
+jobs:
+  send:
+    if: github.repository == 'anypush/anypush-notify'
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: a message with job-status
+        id: msg
+        uses: ./
+        with:
+          channel: ${{ secrets.ANYPUSH_TEST_CHANNEL }}
+          job-status: ${{ job.status }}
+          priority: low
+      - name: the message was kept
+        shell: bash
+        run: test -n "${{ steps.msg.outputs.message-id }}"
+      - name: a heartbeat
+        uses: ./
+        with:
+          channel: ${{ secrets.ANYPUSH_TEST_CHANNEL }}
+          job-status: success
+          heartbeat: true
