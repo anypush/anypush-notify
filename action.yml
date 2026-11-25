@@ -25,7 +25,7 @@ inputs:
     required: false
     default: ""
   job-status:
-    description: "Pass `${{ job.status }}` to say how the job went: success, failure or cancelled."
+    description: "How the job went: success, failure or cancelled. Pass the job.status context in an expression."
     required: false
     default: ""
   heartbeat:
