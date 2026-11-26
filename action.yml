@@ -1,5 +1,5 @@
 name: anypush notify
-description: Push a notification to your Android phone from a workflow, or a silent heartbeat that alerts you when a scheduled workflow stops running.
+description: Push a notification to your Android phone from a workflow, and hear when a scheduled workflow stops running.
 author: anypush
 branding:
   icon: bell
