@@ -24,6 +24,19 @@ cat "$FAKE_DIR/code"
 EOF
 chmod +x "$work/bin/curl"
 
+# 0. action.yml parses as the runner reads it (an unquoted ": " in a description broke it once), is within the
+#    Marketplace's description limit, and declares the outputs send.sh writes.
+python3 - "$here/action.yml" "$here/send.sh" <<'PY' && echo "ok   action.yml parses" || { echo "FAIL action.yml parses"; exit 1; }
+import re, sys, yaml
+d = yaml.safe_load(open(sys.argv[1]))
+sh = open(sys.argv[2]).read()
+assert len(d["description"]) <= 125, "description over 125 characters"
+for out in re.findall(r'echo "([a-z-]+)=', sh) + re.findall(r'echo "([a-z-]+)<<', sh):
+    assert out in d["outputs"], f"send.sh writes the output {out}, action.yml does not declare it"
+for name, spec in d["inputs"].items():
+    assert "description" in spec, f"input {name} has no description"
+PY
+
 channel="https://anypush.app/h/aaaaaaaaaaaaaaaaaaaaaaaa"
 fails=0
 check() { # name, condition result

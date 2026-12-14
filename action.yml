@@ -65,7 +65,7 @@ outputs:
     description: The id of the message the channel kept (empty for a heartbeat).
     value: ${{ steps.send.outputs.message-id }}
   answer:
-    description: The answer to a question sent with wait: the person's, or the default when the wait ran out (empty when nobody answered and there is no default).
+    description: "The answer to a question sent with wait: the person's, or the default when the wait ran out (empty when nobody answered and there is no default)."
     value: ${{ steps.send.outputs.answer }}
   timed-out:
     description: "true when wait ran out before anyone answered."
