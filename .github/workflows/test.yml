@@ -32,3 +32,29 @@ jobs:
           channel: ${{ secrets.ANYPUSH_TEST_CHANNEL }}
           job-status: success
           heartbeat: true
+  ask:
+    # A real question with nobody to answer it: the step holds for 10 seconds, then reports no answer.
+    if: github.repository == 'anypush/anypush-notify'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: a question that waits
+        id: ask
+        uses: ./
+        with:
+          channel: ${{ secrets.ANYPUSH_TEST_CHANNEL }}
+          message: Is this test question answered? (CI, nobody needs to)
+          actions: Yes, No
+          default: "No"
+          expires: 5m
+          wait: 10s
+          priority: low
+      - name: the wait ran out with no answer
+        shell: bash
+        env:
+          ANSWER: ${{ steps.ask.outputs.answer }}
+          TIMED_OUT: ${{ steps.ask.outputs.timed-out }}
+        run: |
+          test -n "${{ steps.ask.outputs.message-id }}"
+          test "$TIMED_OUT" = "true"
+          test -z "$ANSWER"
