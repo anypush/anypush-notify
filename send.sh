@@ -111,10 +111,17 @@ case "$code" in
     if [ "$wait_s" -gt 0 ]; then
       answer=$(jq -r '.answer // empty' "$RUNNER_TEMP/anypush-answer.json" 2>/dev/null || true)
       timed_out=$(jq -r '.timed_out // false' "$RUNNER_TEMP/anypush-answer.json" 2>/dev/null || echo false)
+      via=$(jq -r '.ask.answered_via // empty' "$RUNNER_TEMP/anypush-answer.json" 2>/dev/null || true)
       # A typed reply is free text: write it as a multi-line output, so it cannot add outputs or commands.
       delim="ANYPUSH_$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
-      { echo "answer<<$delim"; printf '%s\n' "$answer"; echo "$delim"; echo "timed-out=$timed_out"; } >> "$GITHUB_OUTPUT"
-      if [ -n "$answer" ]; then echo "anypush: the question was answered."; else echo "anypush: nobody answered in time."; fi
+      { echo "answer<<$delim"; printf '%s\n' "$answer"; echo "$delim"; echo "timed-out=$timed_out"; echo "answered-via=$via"; } >> "$GITHUB_OUTPUT"
+      if [ "$via" = "default" ]; then
+        echo "anypush: nobody answered in time; the default answer applies."
+      elif [ -n "$answer" ]; then
+        echo "anypush: the question was answered."
+      else
+        echo "anypush: nobody answered in time."
+      fi
     fi
     ;;
   404)

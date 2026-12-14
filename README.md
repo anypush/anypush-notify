@@ -74,8 +74,8 @@ Your own words, and a link:
     url: https://github.com/${{ github.repository }}/releases
 ```
 
-Ask before a step that cannot be undone, and use the answer (the step waits up to 10 minutes; if nobody answers,
-`Hold` is the answer):
+Ask before a step that cannot be undone, and use the answer (the step waits up to 10 minutes; if nobody answers by
+then, the default, `Hold`, is the answer):
 
 ```yaml
 jobs:
@@ -113,14 +113,16 @@ phone ring for what cannot wait, and `image` shows a picture (an https address) 
 | `heartbeat` | `false` | `true`: a successful run sends a silent heartbeat instead of a notification. |
 | `actions` | | Makes the message a question: 2 to 8 answers separated by commas, each up to 32 characters. |
 | `reply` | `false` | `true`: the person may type an answer, alone or beside `actions`. |
-| `default` | | One of the `actions`: the answer when the question expires and nobody answered. |
+| `default` | | One of the `actions`: the answer when the wait runs out or the question expires, and nobody answered. Choose the safe one. |
 | `expires` | 24 hours | How long the question stays open, such as `30m` or `2h` (at most 7 days). |
 | `wait` | | Hold the step for the answer, up to this long, such as `90s` or `10m` (at most 15 minutes). The job's minutes run meanwhile, so give the job a `timeout-minutes` that covers it. |
 | `ring` | `false` | `true`: the phone rings, where the channel allows it. |
 | `image` | | The https address of a picture (PNG, JPEG or WebP, at most 5 MB) shown with the message. |
 
-Outputs: `message-id`, the id of the message the channel kept; with `wait`, `answer` (empty when nobody answered in
-time) and `timed-out` (`true` when the wait ran out).
+Outputs: `message-id`, the id of the message the channel kept; with `wait`, `answer`, `timed-out` (`true` when the wait
+ran out) and `answered-via` (`app`, `notification` or `default`). When the wait runs out the question closes with its
+`default` as the answer and `answered-via` is `default`; with no default `answer` is empty. Check `answered-via` when a
+timer's answer must not count as a person's.
 
 A retried step sends once: each message carries an idempotency key made of the run, its attempt, the job (and its place in a matrix) and the step.
 

@@ -41,7 +41,7 @@ inputs:
     required: false
     default: "false"
   default:
-    description: "One of the actions: the answer when the question expires and nobody answered."
+    description: "One of the actions: the answer when the question expires, or the wait runs out, and nobody answered. Choose the safe one."
     required: false
     default: ""
   expires:
@@ -65,11 +65,14 @@ outputs:
     description: The id of the message the channel kept (empty for a heartbeat).
     value: ${{ steps.send.outputs.message-id }}
   answer:
-    description: The person's answer to a question sent with wait (empty when nobody answered in time).
+    description: The answer to a question sent with wait: the person's, or the default when the wait ran out (empty when nobody answered and there is no default).
     value: ${{ steps.send.outputs.answer }}
   timed-out:
     description: "true when wait ran out before anyone answered."
     value: ${{ steps.send.outputs.timed-out }}
+  answered-via:
+    description: "How the answer came: app, notification, or default (a timer's answer, not a person's)."
+    value: ${{ steps.send.outputs.answered-via }}
 runs:
   using: composite
   steps:

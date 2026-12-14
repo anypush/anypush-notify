@@ -33,7 +33,8 @@ jobs:
           job-status: success
           heartbeat: true
   ask:
-    # A real question with nobody to answer it: the step holds for 10 seconds, then reports no answer.
+    # A real question with nobody to answer it: the step holds for 10 seconds, the wait runs out and the
+    # question closes with its default, so the answer is the default and a timer's, not a person's.
     if: github.repository == 'anypush/anypush-notify'
     runs-on: ubuntu-latest
     steps:
@@ -49,12 +50,14 @@ jobs:
           expires: 5m
           wait: 10s
           priority: low
-      - name: the wait ran out with no answer
+      - name: the wait ran out and the default applied
         shell: bash
         env:
           ANSWER: ${{ steps.ask.outputs.answer }}
           TIMED_OUT: ${{ steps.ask.outputs.timed-out }}
+          VIA: ${{ steps.ask.outputs.answered-via }}
         run: |
           test -n "${{ steps.ask.outputs.message-id }}"
           test "$TIMED_OUT" = "true"
-          test -z "$ANSWER"
+          test "$ANSWER" = "No"
+          test "$VIA" = "default"

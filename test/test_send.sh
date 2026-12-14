@@ -44,12 +44,13 @@ run ANYPUSH_MESSAGE=hello
 grep -q '^message-id=7$' "$work/output" && check "message-id output" ok || check "message-id output" no
 
 # 2. A question that waits: the ask object, a seconds wait, the answer in the outputs, a long curl timeout.
-echo 200 > "$work/code"; echo '{"id": 8, "answer": "Deploy", "timed_out": false}' > "$work/answer.json"
+echo 200 > "$work/code"; echo '{"id": 8, "answer": "Deploy", "timed_out": false, "ask": {"answered_via": "app"}}' > "$work/answer.json"
 run ANYPUSH_MESSAGE="Deploy build 412?" ANYPUSH_ACTIONS="Deploy, Hold" ANYPUSH_DEFAULT=Hold ANYPUSH_WAIT=10m ANYPUSH_EXPIRES=2h \
   ANYPUSH_RING=true ANYPUSH_IMAGE=https://example.com/p.png
 [ "$(jq -c '.ask' "$work/body")" = '{"choices":["Deploy","Hold"],"default":"Hold","expires":"2h","wait":600}' ] && check "ask object" ok || check "ask object" no
 [ "$(jq -r '.ring, .image' "$work/body" | paste -sd' ')" = 'true https://example.com/p.png' ] && check "ring and image" ok || check "ring and image" no
 grep -q -x -- '630' "$work/args" && check "curl waits wait+30 s" ok || check "curl waits wait+30 s" no
+grep -q '^answered-via=app$' "$work/output" && check "answered-via output" ok || check "answered-via output" no
 grep -q '^timed-out=false$' "$work/output" && sed -n '/^answer<</,/^ANYPUSH_/p' "$work/output" | grep -q '^Deploy$' && check "answer outputs" ok || check "answer outputs" no
 
 # 3. A typed reply with a newline and a fake output cannot add an output or a command.
