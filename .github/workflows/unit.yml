@@ -1,0 +1,15 @@
+# Runs send.sh against a fake curl: the request it builds, its outputs and its refusals. No network, no channel.
+name: unit
+on:
+  push:
+    paths: [action.yml, send.sh, test/**, .github/workflows/unit.yml]
+  pull_request:
+    paths: [action.yml, send.sh, test/**, .github/workflows/unit.yml]
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash test/test_send.sh

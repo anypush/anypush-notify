@@ -1,5 +1,5 @@
 name: anypush notify
-description: Push a notification to your Android phone from a workflow, and hear when a scheduled workflow stops running.
+description: Push a notification to your phone from a workflow, and hear when a scheduled workflow stops running.
 author: anypush
 branding:
   icon: bell
@@ -32,10 +32,44 @@ inputs:
     description: "true: on success, send a silent heartbeat instead of a notification (no buzz; the channel's 'tell me when this goes quiet' clock restarts). A failure still buzzes."
     required: false
     default: "false"
+  actions:
+    description: "Turns the message into a question: 2 to 8 answers to tap, separated by commas, each up to 32 characters (Deploy, Hold)."
+    required: false
+    default: ""
+  reply:
+    description: "true: the person may type an answer, alone or beside actions."
+    required: false
+    default: "false"
+  default:
+    description: "One of the actions: the answer when the question expires and nobody answered."
+    required: false
+    default: ""
+  expires:
+    description: "How long the question stays open, such as 30m or 2h (24 hours when empty, at most 7 days)."
+    required: false
+    default: ""
+  wait:
+    description: "Hold the step until the person answers, up to this long, such as 90s or 10m (at most 15m). The answer is the answer output."
+    required: false
+    default: ""
+  ring:
+    description: "true: the phone rings, where the channel allows it. For what cannot wait."
+    required: false
+    default: "false"
+  image:
+    description: "The https address of a picture (PNG, JPEG or WebP, at most 5 MB) to show with the message."
+    required: false
+    default: ""
 outputs:
   message-id:
     description: The id of the message the channel kept (empty for a heartbeat).
     value: ${{ steps.send.outputs.message-id }}
+  answer:
+    description: The person's answer to a question sent with wait (empty when nobody answered in time).
+    value: ${{ steps.send.outputs.answer }}
+  timed-out:
+    description: "true when wait ran out before anyone answered."
+    value: ${{ steps.send.outputs.timed-out }}
 runs:
   using: composite
   steps:
@@ -49,6 +83,13 @@ runs:
         ANYPUSH_URL: ${{ inputs.url }}
         ANYPUSH_JOB_STATUS: ${{ inputs.job-status }}
         ANYPUSH_HEARTBEAT: ${{ inputs.heartbeat }}
+        ANYPUSH_ACTIONS: ${{ inputs.actions }}
+        ANYPUSH_REPLY: ${{ inputs.reply }}
+        ANYPUSH_DEFAULT: ${{ inputs.default }}
+        ANYPUSH_EXPIRES: ${{ inputs.expires }}
+        ANYPUSH_WAIT: ${{ inputs.wait }}
+        ANYPUSH_RING: ${{ inputs.ring }}
+        ANYPUSH_IMAGE: ${{ inputs.image }}
         ANYPUSH_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         ANYPUSH_DEFAULT_TITLE: ${{ github.repository }}
         ANYPUSH_DEFAULT_TEXT: ${{ github.workflow }} #${{ github.run_number }} on ${{ github.ref_name }}
